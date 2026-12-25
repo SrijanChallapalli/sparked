@@ -63,7 +63,11 @@ button,input{font:inherit;color:inherit}
 #story q::after{content:'';position:absolute;top:-16px;border:8px solid transparent;border-bottom-color:var(--ink)}#story q.l::after{left:26px}#story q.r::after{right:26px}
 #story figure:nth-child(2):not(.late) q.wait{visibility:hidden}
 #story strong{position:absolute;right:5%;bottom:8%;font:400 clamp(30px,5.4vw,66px)/1 'Press Start 2P',monospace;color:var(--gold);transform:rotate(-7deg);text-shadow:4px 4px 0 var(--red),8px 8px 0 var(--ink);visibility:hidden}#story .zap strong{visibility:visible}#story .on.zap{animation:jolt .3s steps(3) 2}@keyframes jolt{33%{transform:translate(7px,-5px)}66%{transform:translate(-7px,4px)}}
-#story .bar{display:flex;justify-content:space-between}
+#story figure.still{animation:none}
+#story aside{position:absolute;right:-4px;bottom:calc(100% + 44px);white-space:nowrap;padding:5px 11px 6px;background:var(--red);color:var(--cream);border:4px solid var(--ink);font-size:clamp(15px,1.7vw,21px);line-height:1.1}
+#story aside svg{position:absolute;right:14px;top:100%;width:30px;height:40px;fill:var(--red);stroke:var(--ink);stroke-width:1.4;overflow:visible}
+#story q.r:has(aside)::after{right:auto;left:42%}
+#story .bar,#story .bar span{display:flex;justify-content:space-between;gap:12px}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:clamp(20px,5vw,56px);overflow:auto;touch-action:pan-y;background:linear-gradient(90deg,rgba(29,21,48,.86),rgba(29,21,48,.5) 58%,transparent)}
 .screen>:first-child{margin-top:auto}
 .screen h1,.screen h2{margin-bottom:0;font-size:clamp(24px,5vw,44px);text-shadow:4px 4px 0 var(--ink);max-width:16ch}
@@ -112,7 +116,7 @@ tr.new td{background:var(--gold);color:var(--ink)}tr.new td:first-child,td:first
 #pad button{height:50px;font:15px 'Press Start 2P',monospace;padding:0;opacity:.88}
 @media(pointer:coarse){#pad.on{display:flex}}
 @media(max-width:860px){#score{top:98px}#mute{top:98px}#combo{top:210px}#tip{top:310px}#banner{top:210px}#duck{top:196px}#warn{top:206px}#say,#hud.brawl #tip{bottom:216px}#surge{bottom:216px;width:128px}#focus{width:128px}#speed b{font-size:20px}#keys{gap:6px}#keys span{width:44px;height:48px;font-size:18px}#road{gap:6px}#road li{width:28px;height:28px;border-width:3px;font-size:10px}#road li.boss{width:36px;height:36px;margin-top:-8px}.suits button{padding:6px 8px;font-size:16px}.screen{background:linear-gradient(0deg,rgba(29,21,48,.95) 55%,rgba(29,21,48,.3))}.screen p{font-size:17px}#title .go{font-size:22px}td{font-size:11px}td,th{padding-right:8px}}
-@media(max-aspect-ratio:1/1){#story .page{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}#story figure{grid-area:auto!important}#story q{font-size:15px;padding:5px 9px 6px;bottom:8px;max-width:47%}#story q.l{left:8px}#story q.r{right:8px}}
+@media(max-aspect-ratio:1/1){#story .page{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}#story figure{grid-area:auto!important}#story q{font-size:15px;padding:5px 9px 6px;bottom:8px;max-width:47%}#story q.l{left:8px}#story q.r{right:8px}#story aside{font-size:13px;padding:2px 6px 3px;border-width:3px;bottom:calc(100% + 22px)}#story aside svg{width:20px;height:20px;right:8px}}
 @media(max-height:560px){#combo{top:84px}.keys{display:none}#title{gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -355,7 +359,7 @@ addEventListener('keydown', e => {
   const typing = e.target.tagName === 'INPUT', k = e.key.length === 1 ? e.key.toUpperCase() : e.key;
   if (typing || e.repeat && state !== 'title' || e.ctrlKey || e.metaKey) return;
   if (!view) return;
-  if (state === 'story') { if (k === 'Escape') story.end(); else if (k === 'ArrowRight') story.next(); else if (k === 'M') mute(); return; }
+  if (state === 'story') { if (k === 'Escape') story.end(); else if (k === 'ArrowRight') story.next(); else if (k === 'ArrowLeft') story.back(); else if (k === 'M') mute(); return; }
   if (state !== 'play' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) {
     const b = [...document.querySelectorAll('.screen:not([hidden]) :is(.go, .suits button):not(:disabled)')].filter(x => x.offsetParent !== null || x.getClientRects().length); if (!b.length) return;
     e.preventDefault(); const i = b.indexOf(document.activeElement); b[(i + (k === 'ArrowUp' || k === 'ArrowLeft' ? -1 : 1) + b.length) % b.length].focus(); return;

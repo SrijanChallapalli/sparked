@@ -4,7 +4,7 @@ const { THREE, box, at, bake, person, PALETTE } = V, INK = '#1d1530';
 
 // Panels in reading order. say: speech, [who side, text]. area: where it sits on a wide page.
 const PANELS = [
-  { page: 0, area: '1/1/2/8', cap: 'Monday.', say: [['l', 'So what is your <i>lower</i> purpose?'], ['r', 'A drone. Spraying something awful on everyone who doubted us.']], hold: 5.2 },
+  { page: 0, area: '1/1/2/8', cap: 'Monday.', say: [['l', 'So what is your <i>lower</i> purpose?'], ['r', 'A drone. Spraying something awful on everyone who doubted us.']], note: 'Karp reference', hold: 5.2 },
   { page: 0, area: '1/8/2/13', cap: 'He was probably joking.', say: [['r', 'On it.']], hold: 2.8 },
   { page: 0, area: '2/1/3/6', cap: 'The whole office loved my drone. Almost.', hold: 3.4 },
   { page: 0, area: '2/6/3/13', cap: 'One last plug.', zap: 1.5, hold: 3.4 },
@@ -76,8 +76,8 @@ const SCENES = [
 export class Story {
   constructor(root, names, calm, sound) {
     this.root = root; this.calm = calm; this.sound = sound; this.names = names; this.busy = false;
-    root.innerHTML = '<div class="page"></div><div class="bar"><button class="go box" data-skip>Skip</button><button class="go main box" data-next>Next</button></div>';
-    root.querySelector('[data-skip]').onclick = () => this.end(); root.querySelector('[data-next]').onclick = () => this.next();
+    root.innerHTML = '<div class="page"></div><div class="bar"><button class="go box" data-skip>Skip</button><span><button class="go box" data-back>Back</button><button class="go main box" data-next>Next</button></span></div>';
+    root.querySelector('[data-skip]').onclick = () => this.end(); root.querySelector('[data-next]').onclick = () => this.next(); root.querySelector('[data-back]').onclick = () => this.back();
   }
   setup() {
     if (this.r) return; const c = this.c = document.createElement('canvas'); c.width = 480; c.height = 300;
@@ -86,31 +86,35 @@ export class Story {
     const pal = PALETTE.map(k => { const q = new THREE.Color(k); return new THREE.Vector3(q.r, q.g, q.b); }), m = new THREE.ShaderMaterial({ uniforms: { map: { value: this.rt.texture }, pal: { value: pal } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform sampler2D map;uniform vec3 pal[${pal.length}];varying vec2 u;void main(){vec3 c=texture2D(map,u).rgb,o=pal[0];float d=9.;for(int i=0;i<${pal.length};i++){vec3 q=pal[i]-c;float k=dot(q,q);if(k<d){d=k;o=pal[i];}}gl_FragColor=vec4(o,1.);}`, depthTest: false }), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; this.quad.add(q);
     this.sets = SCENES.map(f => f());
   }
-  play(done) { this.setup(); this.done = done; this.busy = true; this.i = -1; this.root.hidden = false; this.list = []; this.show(0); this.next(); this.root.querySelector('[data-next]').focus(); }
+  play(done) { this.setup(); this.done = done; this.busy = true; this.i = -1; this.list = []; this.page = -1; this.auto = true; this.root.hidden = false; this.go(0); this.root.querySelector('[data-next]').focus(); }
   show(page) {
     this.page = page; const el = this.root.querySelector('.page'); el.textContent = ''; this.list = PANELS.map((p, i) => ({ ...p, i })).filter(p => p.page === page);
     for (const p of this.list) {
       const d = p.el = document.createElement('figure'); d.style.gridArea = p.area; const text = s => s.replace(/RIVAL/g, m => m), name = this.names.rival;
-      const cap = p.cap.replace('RIVAL', name), say = (p.say || []).map(([k, s]) => `<q class="${k}${p.late ? ' wait' : ''}">${s.replace('RIVAL', name.toUpperCase())}</q>`).join('');
+      const cap = p.cap.replace('RIVAL', name), say = (p.say || []).map(([k, s]) => `<q class="${k}${p.late ? ' wait' : ''}">${s.replace('RIVAL', name.toUpperCase())}${p.note && k === 'r' ? `<aside>${p.note}<svg viewBox="0 0 13 18" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h5v9h4v3h-2v2h-2v2h-1v2h-3v-2h-1v-2h-2v-2h-2v-3h4z"/></svg></aside>` : ''}</q>`).join('');
       d.innerHTML = `<canvas></canvas>${say}${p.zap ? '<strong>ZAP!</strong>' : ''}<figcaption></figcaption>`; d.querySelector('figcaption').textContent = cap; el.append(d); p.view = d.querySelector('canvas');
     }
   }
-  next() {
-    const n = this.i + 1; if (n >= PANELS.length) return this.end();
-    if (PANELS[n].page !== this.page) this.show(PANELS[n].page);
-    this.i = n; const p = this.list.find(p => p.i === n); p.el.classList.add('on'); p.t = 0; this.wait = PANELS[n].hold; this.sound?.play(n === 7 ? 'won' : 'lane');
-    this.root.querySelector('[data-next]').textContent = n === PANELS.length - 1 ? 'Run!' : 'Next';
+  // Jump to panel n. Panels before it on the same page stay up, already finished.
+  go(n) {
+    if (PANELS[n].page !== this.page || !this.list?.length || n <= this.i) this.show(PANELS[n].page);
+    for (const p of this.list) if (p.i < n && p.t === undefined) { p.t = 2.5; p.el.classList.add('on', 'still'); if (p.zap) p.el.classList.add('zap'); if (p.late) p.el.classList.add('late'); }
+    this.i = n; const p = this.list.find(p => p.i === n), last = n === PANELS.length - 1; p.el.classList.add('on'); p.t = 0; this.wait = p.hold; this.sound?.play(last ? 'won' : 'lane');
+    const back = this.root.querySelector('[data-back]'), next = this.root.querySelector('[data-next]'); next.textContent = last ? 'Run!' : 'Next'; if (n === 0 && document.activeElement === back) next.focus(); back.disabled = n === 0;
   }
+  next() { this.i + 1 < PANELS.length ? this.go(this.i + 1) : this.end(); }
+  back() { if (this.i > 0) { this.auto = false; this.go(this.i - 1); } }      // once you step back, you turn the pages yourself
   end() { if (!this.busy) return; this.busy = false; this.root.hidden = true; const f = this.done; this.done = null; f?.(); }
   tick(dt) {
     if (!this.busy) return;
     for (const p of this.list) if (p.t !== undefined) {
       const was = p.t; p.t += dt; if (p.zap && was < p.zap && p.t >= p.zap) { p.el.classList.add('zap'); this.sound?.play('crash'); this.sound?.play('blow'); } if (p.late && p.t >= p.late) p.el.classList.add('late');
-      if (!this.calm.matches || was === 0 || (p.zap && was < p.zap + 0.2)) this.paint(p, this.calm.matches ? (p.zap && p.t >= p.zap ? 1.8 : 1.2) : p.t);
+      if (!this.calm.matches || !p.done || (p.zap && was < p.zap + 0.2)) this.paint(p, this.calm.matches ? (p.zap && p.t >= p.zap ? 1.8 : 1.2) : p.t);
     }
-    if (this.i < PANELS.length - 1 && (this.wait -= dt) <= 0) this.next();      // the last panel waits for the player
+    if (this.auto && this.i < PANELS.length - 1 && (this.wait -= dt) <= 0) this.next();      // the last panel waits for the player
   }
   paint(p, t) {
+    p.done = true;
     const k = innerHeight < 560 ? 2 : 3, w = Math.max(40, Math.min(480, Math.round(p.view.clientWidth / k))), h = Math.max(40, Math.min(300, Math.round(p.view.clientHeight / k))), s = this.sets[p.i];
     if (p.view.width !== w || p.view.height !== h) { p.view.width = w; p.view.height = h; }
     if (this.rt.width !== w || this.rt.height !== h) this.rt.setSize(w, h);
