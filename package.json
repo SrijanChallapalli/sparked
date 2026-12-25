@@ -1,0 +1,11 @@
+{
+  "name": "sparked",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An arcade chase game in chunky 3D pixel art",
+  "type": "module",
+  "scripts": {
+    "start": "npx serve .",
+    "balance": "node tools/balance.mjs"
+  }
+}
