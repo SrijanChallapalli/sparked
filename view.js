@@ -2,7 +2,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 THREE.ColorManagement.enabled = false;
 
-const PALETTE = ['#1d1530', '#332750', '#433366', '#54407a', '#6b5a96', '#3b2a5c', '#6b3a6e', '#8a3f5c', '#a84f5f', '#b0506a', '#c9665f', '#e2795a', '#f2a65a', '#ffd166', '#ffe9a8', '#fff6df', '#3f3a56', '#57506e', '#8a7f98', '#1fb5a5', '#127a7c', '#ff8427', '#d9434e', '#c98d52', '#8fd14f', '#4f8f3a', '#ee6ca8', '#a8447c', '#8a4fe0', '#5b2fa8', '#3f8fe8', '#2a5fae', '#8f2436'];
+export { THREE };
+export const PALETTE = ['#1d1530', '#332750', '#433366', '#54407a', '#6b5a96', '#3b2a5c', '#6b3a6e', '#8a3f5c', '#a84f5f', '#b0506a', '#c9665f', '#e2795a', '#f2a65a', '#ffd166', '#ffe9a8', '#fff6df', '#3f3a56', '#57506e', '#8a7f98', '#1fb5a5', '#127a7c', '#ff8427', '#d9434e', '#c98d52', '#8fd14f', '#4f8f3a', '#ee6ca8', '#a8447c', '#8a4fe0', '#5b2fa8', '#3f8fe8', '#2a5fae', '#8f2436'];
 // City looks: the scene is always built in PALETTE colours, then these swap the city's colours for others.
 const CITY = ['#332750', '#433366', '#54407a', '#6b5a96', '#3b2a5c', '#6b3a6e', '#8a3f5c', '#a84f5f', '#b0506a', '#c9665f', '#e2795a', '#f2a65a', '#3f3a56', '#57506e', '#8a7f98'];
 const LOOKS = [
@@ -14,7 +15,7 @@ const vec = c => { const k = new THREE.Color(c); return new THREE.Vector3(k.r, k
 const lookColors = l => PALETTE.map(c => { const i = CITY.indexOf(c); return vec(i < 0 ? c : l.to[i]); });
 // Rivals: every one has a different outfit, extras and ride. The fifth and tenth are bosses.
 export const RIVALS = [
-  { nick: 'the original', suit: '#8fd14f', dark: '#4f8f3a', extra: 'cap', ride: 'scooter' },
+  { nick: 'Brent', suit: '#8fd14f', dark: '#4f8f3a', extra: 'cap', ride: 'scooter' },
   { nick: 'the skater', suit: '#d9434e', dark: '#8f2436', extra: 'mohawk', ride: 'board' },
   { nick: 'the courier', suit: '#ffd166', dark: '#c98d52', extra: 'pack', ride: 'cargo', wide: 1.15 },
   { nick: 'the accountant', suit: '#fff6df', dark: '#c98d52', extra: 'bowler', ride: 'hover' },
@@ -34,7 +35,7 @@ const mats = new Map();
 const mat = (c, back) => { const k = c + !!back; if (!mats.has(k)) mats.set(k, new THREE.MeshBasicMaterial({ color: c, side: back ? THREE.BackSide : THREE.FrontSide })); return mats.get(k); };
 // A box with its own colour per side: top, left/right, front. Optional outline. Colours live in the shape, so each box is one draw.
 const PAINT = new THREE.MeshBasicMaterial({ vertexColors: true }), PAINT_BACK = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
-function box(w, h, d, top, side, front, line, thick = 0.07) {
+export function box(w, h, d, top, side, front, line, thick = 0.07) {
   const g = new THREE.BoxGeometry(w, h, d), col = new Float32Array(72), k = new THREE.Color();
   [side, side, top, side, front, front].forEach((c, f) => { k.set(c); for (let i = 0; i < 4; i++) k.toArray(col, (f * 4 + i) * 3); });
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.clearGroups();
@@ -43,7 +44,7 @@ function box(w, h, d, top, side, front, line, thick = 0.07) {
   return m;
 }
 // Melt everything plain-coloured under `root` into two meshes (fills and outlines). Groups are joints, so they are left alone.
-function bake(root) {
+export function bake(root) {
   const sets = [[], []], gone = [];
   const walk = (o, M) => { for (const c of o.children) { if (!c.isMesh) continue; c.updateMatrix(); const W = M.clone().multiply(c.matrix), m = c.material; if (!Array.isArray(m) && !m.map) { sets[m.side === THREE.BackSide ? 1 : 0].push([c, W]); gone.push([o, c]); walk(c, W); } } };
   walk(root, new THREE.Matrix4()); gone.forEach(([o, c]) => o.remove(c));
@@ -54,15 +55,15 @@ function bake(root) {
   });
   return root;
 }
-const at = (o, x, y, z) => (o.position.set(x, y, z), o);
+export const at = (o, x, y, z) => (o.position.set(x, y, z), o);
 const hash = n => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s); };
 
-function person(c) {
+export function person(c) {
   const g = new THREE.Group(), body = at(new THREE.Group(), 0, 1.3, 0); g.add(body);
   const P = (w, h, d, a, b) => box(w, h, d, a, b, a, c.flat ? null : INK, 0.05);
   body.add(at(P(0.86, 0.95, 0.46, c.suit, c.dark), 0, 0.56, 0), at(P(0.8, 0.16, 0.5, c.trim, c.trim), 0, 0.06, 0));
   const head = at(new THREE.Group(), 0, 1.38, -0.05); body.add(head);
-  head.add(P(0.56, 0.58, 0.54, c.suit, c.dark), at(box(0.6, 0.17, 0.58, c.band, c.band, c.band), 0, 0.04, 0));
+  head.add(P(0.56, 0.58, 0.54, c.face || c.suit, c.face || c.dark), at(box(0.6, 0.17, 0.58, c.band, c.band, c.band), 0, 0.04, 0));
   if (!c.flat) {
     for (const k of [-1, 1]) head.add(at(box(0.17, 0.09, 0.05, c.eye, c.eye, c.eye), k * 0.13, 0.05, -0.3));
     head.add(at(box(0.4, 0.17, 0.05, c.skin, c.skin, c.skin), 0, -0.17, -0.27));
@@ -74,10 +75,10 @@ function person(c) {
     return [up, low];
   };
   g.arms = [limb(-0.56, 0.92, 0.42, 0.27, c.suit, c.dark, c.glove, 0.31), limb(0.56, 0.92, 0.42, 0.27, c.suit, c.dark, c.glove, 0.31)];
-  g.legs = [limb(-0.23, 0, 0.62, 0.35, c.suit, c.dark, c.glove, 0.41), limb(0.23, 0, 0.62, 0.35, c.suit, c.dark, c.glove, 0.41)];
+  g.legs = [-0.23, 0.23].map(x => limb(x, 0, 0.62, 0.35, c.legs || c.suit, c.legs || c.dark, c.legs ? INK : c.glove, 0.41));
   g.traverse(o => o.isGroup && bake(o)); g.body = body; g.head = head; return g;
 }
-function run(p, t, lean = 0.34) {
+export function run(p, t, lean = 0.34) {
   p.body.rotation.x = -lean; p.body.position.y = 1.3 + Math.abs(Math.sin(t)) * 0.16;
   [0, 1].forEach(i => {
     const s = Math.sin(t + i * Math.PI);
@@ -419,7 +420,7 @@ if(dark+b*.86>.5)o=INK;gl_FragColor=vec4(o,1.);}`,
     const held = new Set();
     if (!title) for (const i of sim.items) { held.add(i.id); let o = this.things.get(i.id); if (!o) this.things.set(i.id, o = this.thing(i)); o.position.z = i.z; o.position.y = 1.3 + Math.sin(this.clock * 5 + i.id) * 0.12; o.rotation.y = this.clock * 3.5; }
     for (const [id, o] of this.things) if (!held.has(id)) { this.scene.remove(o); o.traverse(m => m.geometry?.dispose()); this.things.delete(id); }
-    const wet = !title && this.look.rain; for (const m of this.rain) { m.visible = !!wet; if (wet) { m.position.y -= 34 * w; m.position.z += move * 0.6; if (m.position.y < 0) { m.position.y += 14; m.position.x = this.hx + (Math.random() - 0.5) * 26; } if (m.position.z > 5) m.position.z -= 38; } }
+    const wet = !title && this.look.rain; for (const m of this.rain) { m.visible = !!wet; if (wet) { m.position.y -= 34 * w; m.position.z += move * 0.6; if (m.position.y < 0) { m.position.y += 14; m.position.x = this.hx + (Math.random() - 0.5) * 26; } if (m.position.z > 5) m.position.z -= 38; } if (wet && m.position.distanceTo(this.cam.position) < 4) m.visible = false; }
     this.post.uniforms.out_.value.forEach((c, i) => c.lerp(this.goal[i], ease(1.6)));
     const brawl = !title && (sim.mode === 'fight' || sim.mode === 'caught');
 

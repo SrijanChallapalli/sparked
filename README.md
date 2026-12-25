@@ -45,8 +45,9 @@ It is a plain static site, so any static host works. Serve the repository root.
 | `view.js` | 3D scene, characters, animations and cameras |
 | `sound.js` | Music and sound effects, generated in code |
 | `loader.js` | Loading screen |
+| `story.js` | The animated origin comic |
 | `tools/balance.mjs` | Simulated players for testing difficulty: `npm run balance` |
 
-To change the title or the first rival's name, edit `NAMES` in `index.html`. Rival designs and suits are near the top of `view.js`.
+To change the title or Brent's name, edit `NAMES` in `index.html`. Rival designs and suits are near the top of `view.js`.
 
 High scores, coins and suits are saved in each player's own browser.

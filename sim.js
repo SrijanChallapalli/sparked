@@ -12,19 +12,21 @@ export const TUNE = {
   // moves: attacks this rival knows. rest: seconds between them. duck: chance he swings at you between fight combos.
   stages: [
     { keys: 2, set: 'WASD', sec: 0.588, gapSec: 1.81, two: 0.15, speed: 43.5, fresh: '' },
-    { keys: 3, set: 'WASD', sec: 0.538, gapSec: 1.57, two: 0.35, speed: 51.5, taxi: 0.18, moves: ['throw'], rest: 7, fresh: 'He throws things. Leave the red lane!' },
-    { keys: 3, set: 'WASD', sec: 0.509, gapSec: 1.47, two: 0.45, speed: 54.0, taxi: 0.2, crates: true, moves: ['throw'], rest: 6, duck: 0.45, fresh: 'He swings back in fights. Dodge with \u2190 \u2192' },
-    { keys: 4, set: 'WASD', sec: 0.499, gapSec: 1.45, two: 0.50, speed: 56.0, taxi: 0.22, crates: true, moves: ['oil', 'throw'], rest: 6, duck: 0.4, fresh: 'Oil slicks, and 4-key combos' },
-    { keys: 4, set: 'WASD', sec: 0.48, gapSec: 1.45, two: 0.50, speed: 57.0, taxi: 0.2, crates: true, moves: ['throw', 'oil'], rest: 3.8, duck: 0.7, boss: true, fresh: 'Faster attacks and a tougher fight' },
-    { keys: 4, set: 'WASDQE', sec: 0.48, gapSec: 1.39, two: 0.55, speed: 58.5, taxi: 0.25, crates: true, moves: ['spray', 'throw'], rest: 5.5, duck: 0.45, fresh: 'He has a drone. New keys: Q and E' },
-    { keys: 5, set: 'WASDQE', sec: 0.451, gapSec: 1.35, two: 0.60, speed: 60.0, taxi: 0.25, crates: true, moves: ['spray', 'oil', 'throw'], rest: 5, duck: 0.5, fresh: 'Combos are now 5 keys' },
-    { keys: 5, set: 'WASDQERF', sec: 0.442, gapSec: 1.29, two: 0.65, speed: 61.5, taxi: 0.28, crates: true, moves: ['wave', 'throw', 'oil'], rest: 5, duck: 0.5, fresh: 'Shockwaves. New keys: R and F' },
-    { keys: 6, set: 'WASDQERF', sec: 0.413, gapSec: 1.23, two: 0.70, speed: 63.0, taxi: 0.30, crates: true, moves: ['wave', 'spray', 'throw', 'oil'], rest: 4.5, duck: 0.55, fresh: 'Combos are now 6 keys' },
-    { keys: 6, set: 'WASDQERF', sec: 0.394, gapSec: 1.2, two: 0.72, speed: 64.5, taxi: 0.30, crates: true, moves: ['wave', 'spray', 'throw', 'oil'], rest: 3.2, duck: 0.8, boss: true, fresh: 'Everything at once' }],
+    { keys: 3, set: 'WASD', sec: 0.538, gapSec: 1.57, two: 0.35, speed: 52.5, taxi: 0.18, moves: ['throw'], rest: 7, fresh: 'He throws things. Leave the red lane!' },
+    { keys: 3, set: 'WASD', sec: 0.509, gapSec: 1.47, two: 0.45, speed: 55.0, taxi: 0.2, crates: true, moves: ['throw'], rest: 6, duck: 0.45, fresh: 'He swings back in fights. Dodge with \u2190 \u2192' },
+    { keys: 4, set: 'WASD', sec: 0.499, gapSec: 1.45, two: 0.50, speed: 57.0, taxi: 0.22, crates: true, moves: ['oil', 'throw'], rest: 6, duck: 0.4, fresh: 'Oil slicks, and 4-key combos' },
+    { keys: 4, set: 'WASD', sec: 0.48, gapSec: 1.45, two: 0.50, speed: 58.0, taxi: 0.2, crates: true, moves: ['throw', 'oil'], rest: 3.8, duck: 0.7, boss: true, fresh: 'Faster attacks and a tougher fight' },
+    { keys: 4, set: 'WASDQE', sec: 0.48, gapSec: 1.39, two: 0.55, speed: 59.5, taxi: 0.25, crates: true, moves: ['spray', 'throw'], rest: 5.5, duck: 0.45, fresh: 'He has a drone. New keys: Q and E' },
+    { keys: 5, set: 'WASDQE', sec: 0.451, gapSec: 1.35, two: 0.60, speed: 61.0, taxi: 0.25, crates: true, moves: ['spray', 'oil', 'throw'], rest: 5, duck: 0.5, fresh: 'Combos are now 5 keys' },
+    { keys: 5, set: 'WASDQERF', sec: 0.442, gapSec: 1.29, two: 0.65, speed: 62.5, taxi: 0.28, crates: true, moves: ['wave', 'throw', 'oil'], rest: 5, duck: 0.5, fresh: 'Shockwaves. New keys: R and F' },
+    { keys: 6, set: 'WASDQERF', sec: 0.413, gapSec: 1.23, two: 0.70, speed: 64.0, taxi: 0.30, crates: true, moves: ['wave', 'spray', 'throw', 'oil'], rest: 4.5, duck: 0.55, fresh: 'Combos are now 6 keys' },
+    { keys: 6, set: 'WASDQERF', sec: 0.394, gapSec: 1.2, two: 0.72, speed: 65.5, taxi: 0.30, crates: true, moves: ['wave', 'spray', 'throw', 'oil'], rest: 3.2, duck: 0.8, boss: true, fresh: 'Everything at once' }],
   hearts: 3,                              // attacks and repeated crashes cost hearts. Catching him gives one back
   warnTime: 1.0,                          // how long an attack is telegraphed
   dodgeTime: 1.0,                         // how long you have to dodge a swing in a fight
-  lastStageSpeed: 1.2,                    // after the last stage, every rival is this much faster than the one before
+  lastStageSpeed: 0.4, lastStageMax: 6,    // after the last stage, rivals keep getting a little faster, up to this much
+  rivalTires: 35,                         // a rival stops speeding up after this many seconds, so skill can always win the chase
+  fairStart: 2,                           // a new rival can't pull away until you have been offered this many combos
   breather: 5,                            // calm seconds at the start of each stage
   crashHeart: 2,                          // every second crash in a row costs a heart
   mercy: 2,                               // after this many crashes in a row, combos get one key shorter until you land one
@@ -43,7 +45,7 @@ export class Sim {
     this.rows = []; this.items = []; this.made = 0; this.itemId = 0; this.nextRow = 0; this.sinceWall = 0; this.sincePower = 0;
     this.miss = 0; this.streak = 0; this.best = 0;
     this.safe = 0; this.surge = 0; this.combo = null; this.fight = null; this.hold = 0; this.events = [];
-    this.hearts = TUNE.hearts; this.coins = 0; this.attacks = []; this.rest = 3; this.lastMove = ''; this.attackId = 0; this.why = '';
+    this.hearts = TUNE.hearts; this.coins = 0; this.offered = 0; this.attacks = []; this.rest = 3; this.lastMove = ''; this.attackId = 0; this.why = '';
   }
   emit(type, data = {}) { this.events.push({ type, ...data }); }
   drain() { const e = this.events; this.events = []; return e; }
@@ -53,7 +55,7 @@ export class Sim {
   get score() { return Math.floor(this.points + this.dist); }
   get rules() { const n = TUNE.stages.length; return TUNE.stages[(this.round <= n ? this.round : this.round % 5 === 0 ? n : n - 1) - 1]; }
   get boss() { return this.round % 5 === 0; }
-  get rivalPace() { return this.rules.speed + Math.max(0, this.round - TUNE.stages.length) * TUNE.lastStageSpeed; }
+  get rivalPace() { return this.rules.speed + Math.min(TUNE.lastStageMax, Math.max(0, this.round - TUNE.stages.length) * TUNE.lastStageSpeed); }
   get runKeys() { return Math.max(2, this.rules.keys - (this.miss >= TUNE.mercy ? 1 : 0)); }
   get calm() { return this.roundT < TUNE.breather; }
   add(n) { const got = n * this.mult; this.points += got; return got; }
@@ -146,7 +148,9 @@ export class Sim {
     this.steerRival(w); this.stepAttacks(w);
     if (this.mode === 'lost') return w;
     const near = Math.max(-1, Math.min(1, 1 - this.gap / 160));
-    this.gap += (this.rivalPace + this.roundT * (TUNE.rivalGain + Math.min(this.round - 1, 4) * TUNE.rivalGainPerRound) + near * TUNE.rivalPanic - this.v) * w;
+    let pace = this.rivalPace + Math.min(this.roundT, TUNE.rivalTires) * (TUNE.rivalGain + Math.min(this.round - 1, 4) * TUNE.rivalGainPerRound) + near * TUNE.rivalPanic;
+    if (this.offered < TUNE.fairStart) pace = Math.min(pace, this.v);
+    this.gap += (pace - this.v) * w;
 
     if (this.mode === 'slow' && this.combo.left <= 0) this.crash();
     if (this.mode === 'run' && this.safe <= 0) for (const r of this.rows) {
@@ -221,6 +225,7 @@ export class Sim {
   }
 
   startCombo(row, dist, speed) {
+    this.offered++;
     const n = this.runKeys, focused = this.focus >= TUNE.focusCost;
     if (focused) this.focus -= TUNE.focusCost;
     let limit = 0.8 + n * this.rules.sec;
@@ -282,7 +287,7 @@ export class Sim {
     this.emit('blow', { clean, got: this.add(c.keys.length * TUNE.points.combo + (clean ? TUNE.points.clean : 0)) });
   }
   nextRound() {
-    this.round++; this.roundT = 0; this.mode = 'run'; this.gap = TUNE.startGap; this.focus = 100; this.miss = 0; this.nextRow = 0; this.safe = 0.5;
+    this.round++; this.roundT = 0; this.offered = 0; this.mode = 'run'; this.gap = TUNE.startGap; this.focus = 100; this.miss = 0; this.nextRow = 0; this.safe = 0.5;
     this.v = 46; this.rest = 1.5; this.attacks = []; this.emit('next', { round: this.round, boss: this.boss, fresh: this.round <= TUNE.stages.length ? this.rules.fresh : 'Even faster' });
   }
 }

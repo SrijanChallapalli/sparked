@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sparked</title>
 <meta name="description" content="A playable arcade browser game: a superhero speedster chases rivals through a city in chunky 3D pixel art. The main menu has an endless mode, a local high score table and a story mode marked coming soon. The player switches between three lanes, types key combos in slow motion to vault traffic, grabs coins and drinks, dodges the attacks of ten different rivals, and wins side-on combo fights to catch each one. Coins buy new suits.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Press+Start+2P&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#1d1530;--cream:#fff6df;--orange:#ff8427;--teal:#1fb5a5;--red:#d9434e;--gold:#ffd166;--sand:#cdbfae}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:#3b2a5c;color:var(--cream);font:500 18px/1.45 'Pixelify Sans',monospace;font-variant-ligatures:none;user-select:none;-webkit-user-select:none;touch-action:none}
+body{margin:0;overflow:hidden;background:#3b2a5c;color:var(--cream);font:400 20px/1.35 'Jersey 15','Arial Narrow',sans-serif;font-synthesis:none;letter-spacing:.02em;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{position:fixed;left:0;top:0;image-rendering:pixelated}
 h1,h2,.px{font-family:'Press Start 2P',monospace;font-weight:400;line-height:1.35}
 button,input{font:inherit;color:inherit}
@@ -52,6 +52,18 @@ button,input{font:inherit;color:inherit}
 #hud.brawl #tip{top:auto;bottom:110px}
 #pow{position:absolute;width:310px;height:200px;margin:-100px 0 0 -155px;display:grid;place-items:center;font-size:24px;color:var(--ink);background:var(--gold);clip-path:polygon(50% 0,60% 20%,78% 6%,76% 28%,100% 26%,84% 46%,100% 64%,78% 68%,82% 94%,62% 80%,50% 100%,40% 80%,18% 94%,24% 70%,0 66%,17% 48%,0 26%,25% 29%,22% 6%,41% 20%);opacity:0}
 #flash{position:absolute;inset:0;background:var(--red);opacity:0}
+#story{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;gap:14px;padding:clamp(10px,2vw,22px);background:var(--cream);color:var(--ink)}
+#story .page{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(8px,1.2vw,14px)}
+#story figure{position:relative;margin:0;min-height:0;overflow:hidden;border:5px solid var(--ink);background:var(--ink);visibility:hidden}
+#story figure.on{visibility:visible;animation:panel .28s steps(5)}@keyframes panel{from{transform:translateY(26px) scale(.94);opacity:0}}
+#story canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#story figcaption{position:absolute;left:0;top:0;max-width:88%;padding:7px 13px 8px;background:var(--gold);border:solid var(--ink);border-width:0 5px 5px 0;font-size:clamp(18px,2.1vw,27px);line-height:1.1}
+#story q{position:absolute;quotes:none;max-width:44%;padding:9px 13px 10px;background:#fff;border:4px solid var(--ink);font-size:clamp(16px,1.8vw,23px);line-height:1.12;bottom:14px}#story q.l{left:14px}#story q.r{right:14px}
+#story q i{font-style:normal;background:var(--gold);padding:0 3px}
+#story q::after{content:'';position:absolute;top:-16px;border:8px solid transparent;border-bottom-color:var(--ink)}#story q.l::after{left:26px}#story q.r::after{right:26px}
+#story figure:nth-child(2):not(.late) q.wait{visibility:hidden}
+#story strong{position:absolute;right:5%;bottom:8%;font:400 clamp(30px,5.4vw,66px)/1 'Press Start 2P',monospace;color:var(--gold);transform:rotate(-7deg);text-shadow:4px 4px 0 var(--red),8px 8px 0 var(--ink);visibility:hidden}#story .zap strong{visibility:visible}#story .on.zap{animation:jolt .3s steps(3) 2}@keyframes jolt{33%{transform:translate(7px,-5px)}66%{transform:translate(-7px,4px)}}
+#story .bar{display:flex;justify-content:space-between}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:clamp(20px,5vw,56px);overflow:auto;touch-action:pan-y;background:linear-gradient(90deg,rgba(29,21,48,.86),rgba(29,21,48,.5) 58%,transparent)}
 .screen>:first-child{margin-top:auto}
 .screen h1,.screen h2{margin-bottom:0;font-size:clamp(24px,5vw,44px);text-shadow:4px 4px 0 var(--ink);max-width:16ch}
@@ -60,7 +72,7 @@ button,input{font:inherit;color:inherit}
 #title{background:none;gap:22px;overflow:hidden auto}
 #title h1{font-size:clamp(32px,6vw,68px);line-height:1.2;max-width:12ch;letter-spacing:-.02em;color:var(--cream);transform:skewX(-7deg);text-shadow:0 3px 0 var(--gold),0 6px 0 var(--orange),0 9px 0 var(--orange),0 12px 0 var(--red),0 15px 0 var(--ink),4px 18px 0 var(--ink);padding-bottom:14px}
 #title h1 span{display:block;white-space:nowrap}
-.arrive h1 span{animation:slam .42s steps(7) backwards}.arrive .menu>*{animation:slide .3s steps(6) backwards}.arrive .menu>:nth-child(1){animation-delay:.35s}.arrive .menu>:nth-child(2){animation-delay:.43s}.arrive .menu>:nth-child(3){animation-delay:.51s}.arrive .menu>:nth-child(4){animation-delay:.59s}
+.arrive h1 span{animation:slam .42s steps(7) backwards}.arrive .menu>*{animation:slide .3s steps(6) backwards}.arrive .menu>:nth-child(1){animation-delay:.35s}.arrive .menu>:nth-child(2){animation-delay:.43s}.arrive .menu>:nth-child(3){animation-delay:.51s}.arrive .menu>:nth-child(4){animation-delay:.59s}.arrive .menu>:nth-child(5){animation-delay:.67s}
 @keyframes slam{from{transform:translateX(-110vw)}to{transform:none}}@keyframes slide{from{transform:translateX(-460px)}to{transform:none}}
 .menu{display:grid;gap:8px;width:min(400px,100%)}
 #title .go{position:relative;background:none;border-color:transparent;box-shadow:none;color:var(--cream);font-size:25px;padding:8px 16px;text-shadow:3px 3px 0 var(--ink)}
@@ -100,6 +112,7 @@ tr.new td{background:var(--gold);color:var(--ink)}tr.new td:first-child,td:first
 #pad button{height:50px;font:15px 'Press Start 2P',monospace;padding:0;opacity:.88}
 @media(pointer:coarse){#pad.on{display:flex}}
 @media(max-width:860px){#score{top:98px}#mute{top:98px}#combo{top:210px}#tip{top:310px}#banner{top:210px}#duck{top:196px}#warn{top:206px}#say,#hud.brawl #tip{bottom:216px}#surge{bottom:216px;width:128px}#focus{width:128px}#speed b{font-size:20px}#keys{gap:6px}#keys span{width:44px;height:48px;font-size:18px}#road{gap:6px}#road li{width:28px;height:28px;border-width:3px;font-size:10px}#road li.boss{width:36px;height:36px;margin-top:-8px}.suits button{padding:6px 8px;font-size:16px}.screen{background:linear-gradient(0deg,rgba(29,21,48,.95) 55%,rgba(29,21,48,.3))}.screen p{font-size:17px}#title .go{font-size:22px}td{font-size:11px}td,th{padding-right:8px}}
+@media(max-aspect-ratio:1/1){#story .page{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}#story figure{grid-area:auto!important}#story q{font-size:15px;padding:5px 9px 6px;bottom:8px;max-width:47%}#story q.l{left:8px}#story q.r{right:8px}}
 @media(max-height:560px){#combo{top:84px}.keys{display:none}#title{gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -129,12 +142,14 @@ tr.new td{background:var(--gold);color:var(--ink)}tr.new td:first-child,td:first
   <nav class="menu" aria-label="Main menu">
     <button class="go box" disabled>Play story <small>Coming soon</small></button>
     <button class="go main box" id="start">Endless mode</button>
+    <button class="go box" id="tostory">How it started</button>
     <button class="go box" id="tosuits">Suits</button>
     <button class="go box" id="toscores">High scores</button>
   </nav>
   <p id="best" hidden></p>
   <div class="keys"><span><kbd class="box">&larr; &rarr;</kbd> lanes</span><span><kbd class="box">WASD</kbd> combos</span><span><kbd class="box">P</kbd> pause</span></div>
 </section>
+<section id="story" aria-label="Origin story" hidden></section>
 <section class="screen" id="scores" hidden><h2>High scores</h2><div class="board"></div><button class="go box" data-menu>Back to menu</button></section>
 <section class="screen" id="suits" hidden><h2>Suits</h2><p id="bank"></p><div class="suits"></div><button class="go box" data-menu>Back to menu</button></section>
 <section class="screen" id="end" hidden>
@@ -154,13 +169,13 @@ import { Sim, TUNE } from './sim.js';
 import { Sound } from './sound.js';
 import { Loader } from './loader.js';
 
-// Placeholder names: change them here and they change everywhere.
-const NAMES = { game: 'SPARKED', rival: '[RIVAL]' };
+// Names: change them here and they change everywhere.
+const NAMES = { game: 'SPARKED', rival: 'Brent' };
 document.querySelectorAll('[data-name]').forEach(e => e.textContent = NAMES[e.dataset.name]);
 
 const $ = s => document.querySelector(s), sound = new Sound(), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SCREENS = ['#title', '#scores', '#suits', '#end', '#paused'];
-let view, SUITS = [], rivalFor, warnT = 0, sim = new Sim(), state = 'title', last = 0, sayT = 0, flash = 0, tipT = 0, powT = 0, bannerT = 0, freeze = 0, freezeK = 1, padSet = '', taught = {};
+let view, story, SUITS = [], rivalFor, warnT = 0, sim = new Sim(), state = 'title', last = 0, sayT = 0, flash = 0, tipT = 0, powT = 0, bannerT = 0, freeze = 0, freezeK = 1, padSet = '', taught = {};
 
 // High scores live in this browser.
 const store = {
@@ -171,7 +186,7 @@ const store = {
   last: 'AAA',
 };
 // Coins and suits, also saved in this browser.
-const bag = { far: 1, coins: 0, owned: [0], on: 0, load() { try { const d = JSON.parse(localStorage.getItem('speedster-bag')); if (d && Number.isFinite(d.coins)) { this.coins = d.coins; this.far = Number.isInteger(d.far) ? d.far : 1; this.owned = [0, ...(d.owned || [])].filter((x, i, a) => Number.isInteger(x) && a.indexOf(x) === i); this.on = this.owned.includes(d.on) ? d.on : 0; } } catch {} }, save() { try { localStorage.setItem('speedster-bag', JSON.stringify({ far: this.far, coins: this.coins, owned: this.owned, on: this.on })); } catch {} } };
+const bag = { seen: false, far: 1, coins: 0, owned: [0], on: 0, load() { try { const d = JSON.parse(localStorage.getItem('speedster-bag')); if (d && Number.isFinite(d.coins)) { this.coins = d.coins; this.seen = !!d.seen; this.far = Number.isInteger(d.far) ? d.far : 1; this.owned = [0, ...(d.owned || [])].filter((x, i, a) => Number.isInteger(x) && a.indexOf(x) === i); this.on = this.owned.includes(d.on) ? d.on : 0; } } catch {} }, save() { try { localStorage.setItem('speedster-bag', JSON.stringify({ seen: this.seen, far: this.far, coins: this.coins, owned: this.owned, on: this.on })); } catch {} } };
 bag.load();
 const HEART = '<path d="M2 0h3v1h2V0h3v1h1v1h1v3h-1v1h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/>';
 function suits(note) {
@@ -207,6 +222,7 @@ async function step(n, label) { loader.goal = n; $('#loadtext b').textContent = 
   try {
     await step(0.08, 'Tying his boots');
     const m = await import('./view.js'); const v = new m.View($('#c'), calm); SUITS = m.SUITS; rivalFor = m.rivalFor; await v.build(step); v.setSuit(bag.on); v.onLand = end => sound.play(end === 'star' ? 'coin' : 'crash');
+    await step(0.93, 'Inking the comic'); const { Story } = await import('./story.js'); story = new Story($('#story'), NAMES, calm, sound);
     v.draw(sim, 0.016, 0.016, 'title'); await step(1, 'Go!'); view = v;
     if (!self.manual) await wait(Math.max(700, 2200 - (performance.now() - began)));      // let him reach the end of the bar
     view.reset(); $('#loadtext').remove(); $('#title').classList.add('arrive'); requestAnimationFrame(loop); await loader.finish(); $('#load').remove(); menu();
@@ -221,13 +237,18 @@ function say(t, c = '#fff6df') { $('#say').textContent = t; $('#say').style.back
 function tip(t, s = 4) { $('#tip').textContent = t; $('#tip').hidden = false; tipT = s; }
 function pow(t, big) { const e = $('#pow'); e.textContent = t; e.style.left = 50 + Math.random() * 8 + '%'; e.style.top = 42 + Math.random() * 8 + '%'; e.style.transform = `rotate(${Math.random() * 20 - 10}deg) scale(${big ? 1.5 : 1})`; e.style.background = big ? '#ff8427' : '#ffd166'; powT = big ? 0.6 : 0.42; }
 function pad() { if (padSet === sim.rules.set) return; padSet = sim.rules.set; $('#padkeys').innerHTML = [...'QWERASDF'].map(k => padSet.includes(k) ? `<button class="box" data-k="${k}">${k}</button>` : '<i></i>').join(''); }
+function origin(then) {
+  if (!story) return; sound.start(); sound.hush(false); sound.muffle(true); state = 'story'; show(null); $('#mute').hidden = true;
+  story.play(() => { $('#mute').hidden = false; sound.muffle(false); bag.seen = true; bag.save(); then(); });
+}
 function begin() {
   if (!view) return;
+  if (!bag.seen) return origin(begin);
   sound.start(); sound.fast = false; sound.muffle(false); sim = new Sim(); view.reset(); state = 'play'; sayT = flash = tipT = powT = freeze = 0; $('#title').classList.remove('arrive');
   show(null); $('#combo').hidden = $('#tip').hidden = $('#fight').hidden = true; $('#hud').hidden = $('#chase').hidden = false; $('#pad').classList.add('on'); document.activeElement?.blur();
-  $('#duck').hidden = $('#warn').hidden = true; $('#hud').classList.remove('brawl'); who(1); banner('Rival 1', 'Run him down', 1.8); tip('Dodge the van with \u2190 \u2192', 4);
+  $('#duck').hidden = $('#warn').hidden = true; $('#hud').classList.remove('brawl'); who(1); banner(`Rival 1: ${NAMES.rival}`, 'He has your Spark. Run him down', 2.2); tip('Dodge the van with \u2190 \u2192', 4);
 }
-function who(n) { $('#who').textContent = n === 1 ? NAMES.rival : (n % 5 ? 'Rival ' : 'Boss ') + n; $('#him').style.background = rivalFor(n).suit; }
+function who(n) { const nick = rivalFor(n).nick; $('#who').textContent = n === 1 ? NAMES.rival : nick[0].toUpperCase() + nick.slice(1); $('#him').style.background = rivalFor(n).suit; }
 function pause(on) {
   if (on && state === 'play') { state = 'paused'; show('#paused'); sound.hush(true); }
   else if (!on && state === 'paused') { state = 'play'; show(null); document.activeElement?.blur(); sound.hush(false); }
@@ -319,6 +340,7 @@ function hud(dt) {
   pad();
 }
 function tick(dt) {
+  if (state === 'story') return story.tick(dt);
   let w = dt; const real = dt;
   if (freeze > 0 && state === 'play') { freeze -= dt; dt *= freezeK; }
   if (state === 'play') { w = sim.step(dt); for (const e of sim.drain()) on[e.type]?.(e); hud(real); }
@@ -333,6 +355,7 @@ addEventListener('keydown', e => {
   const typing = e.target.tagName === 'INPUT', k = e.key.length === 1 ? e.key.toUpperCase() : e.key;
   if (typing || e.repeat && state !== 'title' || e.ctrlKey || e.metaKey) return;
   if (!view) return;
+  if (state === 'story') { if (k === 'Escape') story.end(); else if (k === 'ArrowRight') story.next(); else if (k === 'M') mute(); return; }
   if (state !== 'play' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) {
     const b = [...document.querySelectorAll('.screen:not([hidden]) :is(.go, .suits button):not(:disabled)')].filter(x => x.offsetParent !== null || x.getClientRects().length); if (!b.length) return;
     e.preventDefault(); const i = b.indexOf(document.activeElement); b[(i + (k === 'ArrowUp' || k === 'ArrowLeft' ? -1 : 1) + b.length) % b.length].focus(); return;
@@ -347,6 +370,7 @@ $('#pad').addEventListener('pointerdown', e => { const b = e.target.closest('but
 function mute() { const m = sound.toggle(); $('#mute').textContent = m ? 'Sound off' : 'Sound on'; $('#mute').setAttribute('aria-pressed', m); }
 $('#mute').onclick = () => { mute(); $('#mute').blur(); };
 $('#start').onclick = $('#again').onclick = begin; $('#resume').onclick = () => pause(false);
+$('#tostory').onclick = () => origin(menu);
 $('#tosuits').onclick = () => { suits(); show('#suits'); view.pin = true; };
 $('#toscores').onclick = () => { board($('#scores .board')); show('#scores'); };
 document.querySelectorAll('[data-menu]').forEach(b => b.onclick = menu);
